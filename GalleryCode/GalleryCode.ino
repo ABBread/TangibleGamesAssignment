@@ -9,9 +9,9 @@ Servo targetServo1, targetServo2, targetServo3, targetServo4;
 
 int LDR1value, LDR2value, LDR3value, LDR4value;
 
-bool servoFlippedDown1, servoFlippedDown2 = false;
-unsigned long timerStart1, timerStart2;
-unsigned long timerDuration1, timerDuration2 = 3000;
+bool servoFlippedDown1, servoFlippedDown2, servoFlippedDown3, servoFlippedDown4 = false;
+unsigned long timerStart1, timerStart2, timerStart3, timerStart4;
+unsigned long timerDuration1, timerDuration2, timerDuration3, timerDuration4 = 3000;
 
 
 void setup() {
@@ -24,24 +24,31 @@ void setup() {
 
   pinMode(A0, INPUT);
   pinMode(A1, INPUT);
+  pinMode(A2, INPUT);
+  pinMode(A3, INPUT);
 
-  targetServo1.write(0);
-  targetServo2.write(0);
-  targetServo3.write(0);
-  targetServo4.write(0);
+
 }
 
 
 
 void loop() {
-
   LDR1value = analogRead(A0);
   LDR2value = analogRead(A1);
+  LDR3value = analogRead(A2);
+  LDR4value = analogRead(A3);
 
-  standeeManagement(LDR1value, targetServo1, servoFlippedDown1, timerStart1, timerDuration1);
+  targetServo1.write(0);
+  targetServo2.write(0);
+  targetServo3.write(0);
+  targetServo4.write(0);
+
+
+  //standeeManagement(LDR1value, targetServo1, servoFlippedDown1, timerStart1, timerDuration1);
   //standeeManagement(LDR2value, targetServo2, servoFlippedDown2, timerStart2, timerDuration2);
+  //standeeManagement(LDR3value, targetServo3, servoFlippedDown3, timerStart3, timerDuration3);
+  //standeeManagement(LDR4value, targetServo4, servoFlippedDown4, timerStart4, timerDuration4);
 }
-
 
 
 void standeeManagement(int LDRvalue, Servo targetServo, bool& servoFlippedDown, unsigned long& timerStart, unsigned long& timerDuration){
@@ -50,7 +57,7 @@ void standeeManagement(int LDRvalue, Servo targetServo, bool& servoFlippedDown, 
     if (!servoFlippedDown){
       timerStart = millis();
       targetServo.write(0);
-      timerDuration = random(5000);
+      timerDuration = 3000;
       servoFlippedDown = true;
     }
     
@@ -58,7 +65,7 @@ void standeeManagement(int LDRvalue, Servo targetServo, bool& servoFlippedDown, 
 
   if ((timerStart + timerDuration)<= millis()){
     
-    targetServo.write(180);
+    targetServo.write(90);
     servoFlippedDown = false;
   }
 
