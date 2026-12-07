@@ -38,16 +38,16 @@ void loop() {
   LDR3value = analogRead(A2);
   LDR4value = analogRead(A3);
 
-  targetServo1.write(0);
-  targetServo2.write(0);
-  targetServo3.write(0);
-  targetServo4.write(0);
+  //targetServo1.write(90);
+  //targetServo2.write(90);
+  //targetServo3.write(90);
+  //targetServo4.write(90);
 
 
-  //standeeManagement(LDR1value, targetServo1, servoFlippedDown1, timerStart1, timerDuration1);
-  //standeeManagement(LDR2value, targetServo2, servoFlippedDown2, timerStart2, timerDuration2);
-  //standeeManagement(LDR3value, targetServo3, servoFlippedDown3, timerStart3, timerDuration3);
-  //standeeManagement(LDR4value, targetServo4, servoFlippedDown4, timerStart4, timerDuration4);
+  standeeManagement(LDR1value, targetServo1, servoFlippedDown1, timerStart1, timerDuration1);
+  standeeManagement(LDR2value, targetServo2, servoFlippedDown2, timerStart2, timerDuration2);
+  standeeManagement(LDR3value, targetServo3, servoFlippedDown3, timerStart3, timerDuration3);
+  standeeManagement(LDR4value, targetServo4, servoFlippedDown4, timerStart4, timerDuration4);
 }
 
 
@@ -57,7 +57,7 @@ void standeeManagement(int LDRvalue, Servo targetServo, bool& servoFlippedDown, 
     if (!servoFlippedDown){
       timerStart = millis();
       targetServo.write(0);
-      timerDuration = 3000;
+      timerDuration = random(1000, 4000);
       servoFlippedDown = true;
     }
     
