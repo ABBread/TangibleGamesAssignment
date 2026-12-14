@@ -56,7 +56,7 @@ void setup() {
 
 void loop() {
   lcdManagement();
-
+  Serial.println(currentState);
   switch(currentState){
     case STATE_ACTIVE:
       activeBehaviour();
@@ -69,13 +69,13 @@ void loop() {
 
 
 void activeBehaviour(){
-
+ 
   if(!activeTimerStarted){
     activeTimerStart = millis();
     activeTimerStarted = true;
   }
 
-  if(millis() > activeTimerStarted + activeTimerDuration){
+  if(millis() > activeTimerStart + activeTimerDuration){
     lcd.clear();
     currentState = STATE_COMPLETE;
   }
@@ -99,15 +99,16 @@ void completeBehaviour(){
 
 
   if(millis() > completeTimerStart + completeTimerDuration){
-    currentState = STATE_ACTIVE;
+   
     clearScreen1 = false;
-    clearScreen2 = true;
+    clearScreen2 = false;
     activeTimerStarted = false;
     completeTimerStarted = false;
     score = 0;
+    currentState = STATE_ACTIVE;
     lcd.clear();
   }
-  
+ 
 }
 
 
@@ -121,11 +122,11 @@ void standeeManagement(int LDRvalue, Servo targetServo, bool& servoFlippedDown, 
       score++;
       servoFlippedDown = true;
     }
-    
+   
   }
 
   if ((timerStart + timerDuration)<= millis()){
-    
+   
     targetServo.write(90);
     servoFlippedDown = false;
   }
@@ -165,11 +166,11 @@ void lcdManagement(){
           lcd.setCursor(13, 0);
           lcd.print(((activeTimerStart + activeTimerDuration) - millis()) / 1000);
         }
-        
+       
       }
 
-      
-      
+     
+     
       break;
     case STATE_COMPLETE:
       lcd.setCursor(4, 0);
@@ -183,4 +184,3 @@ void lcdManagement(){
   lcd.print(score);
 
 }
-
