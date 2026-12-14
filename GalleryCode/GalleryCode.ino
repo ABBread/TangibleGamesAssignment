@@ -20,10 +20,16 @@ bool servoFlippedDown1, servoFlippedDown2, servoFlippedDown3, servoFlippedDown4 
 unsigned long timerStart1, timerStart2, timerStart3, timerStart4;
 unsigned long timerDuration1, timerDuration2, timerDuration3, timerDuration4 = 3000;
 
-bool playerHasAmmo = true;
+unsigned long activeTimerDuration = 120000;
+unsigned long activeTimerStart;
+bool activeTimerStarted;
+
 unsigned long completeTimerDuration = 5000;
 unsigned long completeTimerStart;
 bool completeTimerStarted = false;
+
+bool clearScreen1 = false;
+bool clearScreen2 = false;
 
 
 void setup() {
@@ -52,8 +58,6 @@ void loop() {
   lcdManagement();
 
   switch(currentState){
-    case STATE_IDLE:
-      break;
     case STATE_ACTIVE:
       activeBehaviour();
       break;
@@ -61,32 +65,30 @@ void loop() {
       completeBehaviour();
       break;
   }
-
-  
 }
 
 
 void activeBehaviour(){
 
-  if(digitalRead(13) == HIGH){
-    playerHasAmmo = false;
+  if(!activeTimerStarted){
+    activeTimerStart = millis();
+    activeTimerStarted = true;
   }
 
-  if(playerHasAmmo){
-    LDR1value = analogRead(A0);
-    LDR2value = analogRead(A1);
-    LDR3value = analogRead(A2);
-    LDR4value = analogRead(A3);
-
-    standeeManagement(LDR1value, targetServo1, servoFlippedDown1, timerStart1, timerDuration1);
-    standeeManagement(LDR2value, targetServo2, servoFlippedDown2, timerStart2, timerDuration2);
-    standeeManagement(LDR3value, targetServo3, servoFlippedDown3, timerStart3, timerDuration3);
-    standeeManagement(LDR4value, targetServo4, servoFlippedDown4, timerStart4, timerDuration4);
-  }
-  else{
-    currentState = STATE_COMPLETE;
+  if(millis() > activeTimerStarted + activeTimerDuration){
     lcd.clear();
+    currentState = STATE_COMPLETE;
   }
+
+  LDR1value = analogRead(A0);
+  LDR2value = analogRead(A1);
+  LDR3value = analogRead(A2);
+  LDR4value = analogRead(A3);
+
+  standeeManagement(LDR1value, targetServo1, servoFlippedDown1, timerStart1, timerDuration1);
+  standeeManagement(LDR2value, targetServo2, servoFlippedDown2, timerStart2, timerDuration2);
+  standeeManagement(LDR3value, targetServo3, servoFlippedDown3, timerStart3, timerDuration3);
+  standeeManagement(LDR4value, targetServo4, servoFlippedDown4, timerStart4, timerDuration4);
 }
 
 void completeBehaviour(){
@@ -98,7 +100,9 @@ void completeBehaviour(){
 
   if(millis() > completeTimerStart + completeTimerDuration){
     currentState = STATE_ACTIVE;
-    playerHasAmmo = true;
+    clearScreen1 = false;
+    clearScreen2 = true;
+    activeTimerStarted = false;
     completeTimerStarted = false;
     score = 0;
     lcd.clear();
@@ -135,8 +139,37 @@ void lcdManagement(){
     case STATE_IDLE:
       break;
     case STATE_ACTIVE:
-      lcd.setCursor(5, 0);
-      lcd.print("ACTIVE");
+      lcd.setCursor(2, 0);
+      lcd.print("ACTIVE:  ");
+
+      if((activeTimerStart + activeTimerDuration) - millis() >= 100000){
+        lcd.setCursor(11, 0);
+        lcd.print(((activeTimerStart + activeTimerDuration) - millis()) / 1000);
+      }
+
+      else{
+        if((activeTimerStart + activeTimerDuration) - millis() >= 10000){
+          if(!clearScreen1){
+            lcd.clear();
+            clearScreen1 = true;
+          }
+          lcd.setCursor(12, 0);
+          lcd.print(((activeTimerStart + activeTimerDuration) - millis()) / 1000);
+        }
+
+        else{
+          if(!clearScreen2){
+            lcd.clear();
+            clearScreen2 = true;
+          }
+          lcd.setCursor(13, 0);
+          lcd.print(((activeTimerStart + activeTimerDuration) - millis()) / 1000);
+        }
+        
+      }
+
+      
+      
       break;
     case STATE_COMPLETE:
       lcd.setCursor(4, 0);
